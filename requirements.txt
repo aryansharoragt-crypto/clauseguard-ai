@@ -1,0 +1,6 @@
+# ClauseGuard AI backend — all packages are free and open source.
+# SQLite persistence uses Python's built-in sqlite3, no database server needed.
+fastapi
+uvicorn
+pydantic
+httpx

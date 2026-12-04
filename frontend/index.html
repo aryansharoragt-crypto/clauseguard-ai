@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ClauseGuard AI — Vendor contract auditor</title>
+    <meta
+      name="description"
+      content="Audit vendor contracts for predatory clauses and copy redline counter-proposals."
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="masthead">
+      <div class="masthead__inner">
+        <div class="masthead__text">
+          <h1 class="masthead__title">
+            <svg class="masthead__mark" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M12 2.8 4.6 5.9v6.2c0 4.4 3 7.6 7.4 9.1 4.4-1.5 7.4-4.7 7.4-9.1V5.9L12 2.8Z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M8.7 12.1l2.2 2.2 4.5-4.6"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            ClauseGuard <span class="masthead__ai">AI</span>
+          </h1>
+          <p class="masthead__sub">
+            Paste your vendor contract below to uncover predatory clauses and
+            redline suggestions instantly.
+          </p>
+        </div>
+
+        <div class="engine" id="engine">
+          <span class="engine__dot" id="engine-dot" aria-hidden="true"></span>
+          <span id="engine-label">Checking engine…</span>
+        </div>
+      </div>
+    </header>
+
+    <section class="value-prop" aria-label="What ClauseGuard catches">
+      <div class="value-prop__inner">
+        <p class="value-prop__text">
+          <span class="value-prop__kicker">Before you sign</span>
+          Spot predatory auto-renewals, uncapped liabilities, and IP traps before
+          you sign — powered by AI
+        </p>
+        <div class="value-prop__actions">
+          <button
+            type="button"
+            class="btn btn--ghost btn--sm"
+            id="pricing-button"
+            aria-haspopup="dialog"
+            aria-controls="pricing-modal"
+          >
+            View pricing
+          </button>
+          <button type="button" class="btn btn--primary btn--sm" id="value-cta">
+            Start free audit
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <main class="layout">
+      <section class="panel panel--input" aria-labelledby="input-heading">
+        <h2 class="panel__title" id="input-heading">Contract under review</h2>
+
+        <div class="field">
+          <div class="field__head">
+            <label class="field__label" for="contract-text">Contract text</label>
+            <span class="field__meta" id="char-count">0 characters</span>
+          </div>
+          <textarea
+            id="contract-text"
+            spellcheck="false"
+            placeholder="Paste the full text of the MSA, SaaS agreement or order form here…"
+          ></textarea>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn btn--ghost" id="sample-button">
+            Load Sample Predatory MSA
+          </button>
+          <button type="button" class="btn btn--ghost" id="clear-button">
+            Clear
+          </button>
+          <button type="button" class="btn btn--primary" id="audit-button">
+            <span class="spinner" id="spinner" aria-hidden="true"></span>
+            <span id="audit-label">Audit Contract</span>
+          </button>
+        </div>
+
+        <p class="disclaimer">
+          Flags are indicative drafting help, not legal advice. Completed audits
+          are saved so they can appear under Recent Audits.
+        </p>
+      </section>
+
+      <div class="results-column" aria-live="polite">
+        <div class="placeholder" id="empty-state">
+          <svg class="placeholder__mark" viewBox="0 0 48 48" aria-hidden="true">
+            <rect
+              x="9"
+              y="5"
+              width="30"
+              height="38"
+              rx="3"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.4"
+            />
+            <path
+              d="M16 16h16M16 23h16M16 30h10"
+              stroke="currentColor"
+              stroke-width="1.4"
+              stroke-linecap="round"
+            />
+          </svg>
+          <p class="placeholder__title">No audit yet</p>
+          <p class="placeholder__body">
+            Paste a contract, or load the sample MSA to see how a report looks.
+          </p>
+          <ul class="placeholder__list">
+            <li>Auto-renewal traps and notice windows</li>
+            <li>Uncapped liability and indemnities</li>
+            <li>IP grabs and data-usage rights</li>
+          </ul>
+        </div>
+
+        <div class="loading-card" id="loading-state" hidden>
+          <p class="label">Auditing contract</p>
+          <div class="skeleton skeleton--xl"></div>
+          <div class="skeleton skeleton--md"></div>
+          <div class="skeleton"></div>
+          <div class="skeleton skeleton--card"></div>
+          <div class="skeleton skeleton--card"></div>
+          <p class="loading-card__note">Reading clauses and drafting redlines…</p>
+        </div>
+
+        <div class="error-card" id="error-state" role="alert" hidden>
+          <p class="label">Audit failed</p>
+          <p id="error-message"></p>
+          <p class="error-card__hint">
+            Check that the Python API is running and that
+            <code>API_BASE_URL</code> in <code>app.js</code> points at it.
+          </p>
+        </div>
+
+        <section class="results" id="results" hidden>
+          <article class="result-card result-card--score">
+            <div class="score-block">
+              <p class="label">Overall risk</p>
+              <div class="score-row">
+                <span class="score" id="risk-score">—</span>
+                <span class="badge badge--demo" id="mode-badge" hidden>Demo</span>
+              </div>
+              <p class="score-note" id="score-note"></p>
+            </div>
+            <div class="meter" id="risk-meter" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </div>
+          </article>
+
+          <article class="result-card result-card--summary">
+            <p class="label">Summary of findings</p>
+            <p class="summary" id="summary"></p>
+          </article>
+
+          <div class="flags-block">
+            <div class="flags-head">
+              <h2>Flagged clauses</h2>
+              <span class="field__meta" id="flag-count"></span>
+            </div>
+            <ol class="flags" id="flags"></ol>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <section class="history" aria-labelledby="history-heading">
+      <div class="history__card">
+        <div class="history__head">
+          <h2 id="history-heading">Recent Audits</h2>
+          <span class="field__meta" id="history-count"></span>
+        </div>
+        <ol class="history__list" id="history-list"></ol>
+        <p class="history__empty" id="history-empty" hidden>
+          No audits yet — the last ten you run will appear here.
+        </p>
+      </div>
+    </section>
+
+    <div class="modal" id="pricing-modal" hidden>
+      <div class="modal__scrim" id="pricing-scrim"></div>
+      <div
+        class="modal__panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="pricing-heading"
+      >
+        <div class="modal__head">
+          <div>
+            <p class="label">Plans</p>
+            <h2 id="pricing-heading">Pricing that fits the deal size</h2>
+          </div>
+          <button
+            type="button"
+            class="modal__close"
+            id="pricing-close"
+            aria-label="Close pricing"
+          >
+            ×
+          </button>
+        </div>
+
+        <p class="modal__sub">
+          Every plan returns the same structured risk report and copy-paste
+          redlines. Start with the free scan — no card required.
+        </p>
+
+        <div class="tiers">
+          <article class="tier">
+            <h3 class="tier__name">Free</h3>
+            <p class="tier__price">$0<small> / month</small></p>
+            <ul class="tier__list">
+              <li>2 contract scans a month</li>
+              <li>Risk score, summary and flags</li>
+              <li>Copy-paste redline clauses</li>
+            </ul>
+            <button type="button" class="btn btn--ghost" data-start-audit>
+              Start Free Audit
+            </button>
+          </article>
+
+          <article class="tier tier--featured">
+            <span class="tier__flag">Most popular</span>
+            <h3 class="tier__name">Starter</h3>
+            <p class="tier__price">$49<small> / month</small></p>
+            <ul class="tier__list">
+              <li>50 contract scans a month</li>
+              <li>Everything in Free</li>
+              <li>Full recent-audit history</li>
+              <li>Email support</li>
+            </ul>
+            <button type="button" class="btn btn--primary" data-start-audit>
+              Start Free Audit
+            </button>
+          </article>
+
+          <article class="tier">
+            <h3 class="tier__name">Growth</h3>
+            <p class="tier__price">$129<small> / month</small></p>
+            <ul class="tier__list">
+              <li>Unlimited contract scans</li>
+              <li>Everything in Starter</li>
+              <li>Shared history for your team</li>
+              <li>Priority support</li>
+            </ul>
+            <button type="button" class="btn btn--ghost" data-start-audit>
+              Start Free Audit
+            </button>
+          </article>
+        </div>
+
+        <p class="modal__note">
+          Plans are shown for planning only — nothing is charged from this page.
+        </p>
+      </div>
+    </div>
+
+    <script src="sample-contract.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
