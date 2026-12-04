@@ -4,7 +4,7 @@
 // Production: paste your live Render URL here once the backend is deployed,
 //             e.g. "https://clauseguard-api.onrender.com" (no trailing slash).
 // ---------------------------------------------------------------------------
-const API_BASE_URL = "http://127.0.0.1:8000";
+const API_BASE_URL = "https://clauseguard-ai.onrender.com";
 
 const RISK_COUNT = { low: 1, medium: 2, high: 3 };
 

@@ -1,0 +1,9 @@
+{
+  "entrypoint": "sites-worker.js",
+  "compatibilityDate": "2026-12-04",
+  "modules": [
+    { "name": "sites-worker.js", "type": "esm", "path": "./sites-worker.js" }
+  ],
+  "assetsDirectory": "./frontend",
+  "spa": true
+}
